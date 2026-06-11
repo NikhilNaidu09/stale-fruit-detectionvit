@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | AI Stale Fruit Detection</title>
+    <meta name="description" content="Create an account for AI Stale Fruit Detection system.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <style>
+        .alert {
+            margin-bottom: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+        <div class="fruit-emoji">🍌</div>
+        <div class="fruit-emoji">🍊</div>
+        <div class="fruit-emoji">🥭</div>
+        <div class="fruit-emoji">🍇</div>
+        <div class="fruit-emoji">🍏</div>
+    </div>
+
+    <div class="auth-wrapper">
+        <div class="glass-card auth-card">
+            <div class="auth-logo">🍎</div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Join the AI Freshness Intelligence Platform</p>
+
+            <div class="ai-chip">✨ New Registration</div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email Address</label>
+                    <input class="input-field" type="email" id="reg-email" name="email" placeholder="name@company.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">Username</label>
+                    <input class="input-field" type="text" id="reg-username" name="username" placeholder="fruitpicker" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Password</label>
+                    <input class="input-field" type="password" id="reg-password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Confirm Password</label>
+                    <input class="input-field" type="password" id="reg-confirm" name="confirm_password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px;">
+                    Create Account →
+                </button>
+            </form>
+
+            <div class="divider">already registered?</div>
+
+            <div class="auth-links">
+                Already have an account? <a href="/login" class="auth-link">Sign In</a>
+            </div>
+
+            <div class="system-credit">
+                Powered by Vision Transformer · PyTorch · Flask
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

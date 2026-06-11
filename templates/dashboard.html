@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard | AI Stale Fruit Detection</title>
+    <meta name="description" content="Real-time analytics and prediction statistics for AI Stale Fruit Detection.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+
+    <div class="container">
+        <header class="app-header">
+            <a href="/home" class="brand-logo">
+                <span>🍏 AI Stale Fruit Detection</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/home" class="nav-btn">🏠 Home</a>
+                <a href="/history" class="nav-btn">📜 History</a>
+                <a href="/dashboard" class="nav-btn active">📊 Analytics</a>
+                <a href="/admin-login" class="nav-btn">🛡️ Admin</a>
+                <a href="/logout" class="nav-btn" style="border-color:rgba(239,68,68,0.3); color:#f87171; margin-left:12px;">🚪 Logout</a>
+            </nav>
+        </header>
+
+        <div class="page-header">
+            <div>
+                <h1>📊 Visual Analytics</h1>
+                <p>Real-time statistics, distributions, and prediction insights.</p>
+            </div>
+            <a href="/home" class="btn btn-primary" style="text-decoration:none; flex-shrink:0;">🔍 New Analysis</a>
+        </div>
+
+        <!-- Metrics -->
+        <section class="dashboard-grid">
+            <div class="glass-card dashboard-card">
+                <div class="card-header"><span>Total Scans</span><span class="card-icon">⚡</span></div>
+                <div class="card-value" style="color:#818cf8;">{{ stats['total'] if stats else 0 }}</div>
+                <div class="card-trend">All-time predictions</div>
+            </div>
+            <div class="glass-card dashboard-card">
+                <div class="card-header"><span>Fresh</span><span class="card-icon">🟢</span></div>
+                <div class="card-value" style="color:#34d399;">{{ stats['fresh'] if stats else 0 }}</div>
+                <div class="card-trend">Healthy organic tissue</div>
+            </div>
+            <div class="glass-card dashboard-card">
+                <div class="card-header"><span>Semi Rotten</span><span class="card-icon">🟡</span></div>
+                <div class="card-value" style="color:#fbbf24;">{{ stats['semi_rotten'] if stats else 0 }}</div>
+                <div class="card-trend">Consume soon</div>
+            </div>
+            <div class="glass-card dashboard-card">
+                <div class="card-header"><span>Rotten</span><span class="card-icon">🔴</span></div>
+                <div class="card-value" style="color:#f87171;">{{ stats['rotten'] if stats else 0 }}</div>
+                <div class="card-trend">Discard immediately</div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="analytics-grid">
+            <div class="glass-card chart-card">
+                <h3>Scans by Fruit Type</h3>
+                <div class="chart-container"><canvas id="fruitTypeChart"></canvas></div>
+            </div>
+            <div class="glass-card chart-card">
+                <h3>Freshness Distribution</h3>
+                <div class="chart-container"><canvas id="freshnessChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="glass-card table-card">
+            <div class="table-header">
+                <h3>Recent Predictions</h3>
+                <span class="badge badge-fresh">Live Feed</span>
+            </div>
+            <div class="table-wrapper">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Preview</th>
+                            <th>Fruit</th>
+                            <th>Freshness</th>
+                            <th>Confidence</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if history %}
+                            {% for item in history[:8] %}
+                            <tr>
+                                <td><img class="table-thumb" src="{{ url_for('static', filename=item['image_name']) }}" alt="thumb"></td>
+                                <td>
+                                    <strong>
+                                        {% if item['fruit'].lower() == 'apple' %}🍎
+                                        {% elif item['fruit'].lower() == 'banana' %}🍌
+                                        {% elif item['fruit'].lower() == 'orange' %}🍊
+                                        {% elif item['fruit'].lower() == 'mango' %}🥭
+                                        {% elif item['fruit'].lower() == 'grape' %}🍇
+                                        {% elif item['fruit'].lower() == 'guava' %}🥝
+                                        {% elif item['fruit'].lower() == 'pomegranate' %}❤️
+                                        {% else %}🍉{% endif %}
+                                        {{ item['fruit'].title() }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if item['freshness'].lower() == 'fresh' %}<span class="badge badge-fresh">Fresh</span>
+                                    {% elif item['freshness'].lower() == 'semi_rotten' %}<span class="badge badge-semi">Semi Rotten</span>
+                                    {% else %}<span class="badge badge-rotten">Rotten</span>{% endif %}
+                                </td>
+                                <td><span style="font-family:var(--font-mono); font-weight:600;">{{ item['confidence'] }}%</span></td>
+                                <td><span style="color:var(--text-muted); font-size:12px;">{{ item['created_at'] }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:48px 0;">No records yet. Run a scan to populate analytics.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fresh = {{ stats['fresh'] if stats else 0 }};
+        const semi  = {{ stats['semi_rotten'] if stats else 0 }};
+        const rotten = {{ stats['rotten'] if stats else 0 }};
+
+        const fruitData = { apple:0, banana:0, orange:0, mango:0, grape:0, guava:0, pomegranate:0 };
+        {% if history %}{% for item in history %}
+        if (fruitData["{{ item['fruit'].lower() }}"] !== undefined) fruitData["{{ item['fruit'].lower() }}"]++;
+        {% endfor %}{% endif %}
+
+        // Chart global defaults
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.font.family = "'Outfit', sans-serif";
+
+        // Doughnut
+        new Chart(document.getElementById('freshnessChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Fresh', 'Semi Rotten', 'Rotten'],
+                datasets: [{
+                    data: [fresh, semi, rotten],
+                    backgroundColor: ['rgba(52,211,153,0.7)', 'rgba(251,191,36,0.7)', 'rgba(248,113,113,0.7)'],
+                    borderColor: ['#34d399','#fbbf24','#f87171'],
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position:'bottom', labels: { padding:16, font:{size:12} } } },
+                cutout: '68%'
+            }
+        });
+
+        // Bar
+        new Chart(document.getElementById('fruitTypeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Apple','Banana','Orange','Mango','Grape','Guava','Pomegranate'],
+                datasets: [{
+                    label: 'Scans',
+                    data: [fruitData.apple, fruitData.banana, fruitData.orange, fruitData.mango, fruitData.grape, fruitData.guava, fruitData.pomegranate],
+                    backgroundColor: 'rgba(6,182,212,0.5)',
+                    borderColor: '#06b6d4',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend:{ display:false } },
+                scales: {
+                    x: { grid:{ display:false }, ticks:{ font:{size:11} } },
+                    y: { grid:{ color:'rgba(255,255,255,0.03)' }, ticks:{ font:{size:11}, stepSize:1 } }
+                }
+            }
+        });
+    });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

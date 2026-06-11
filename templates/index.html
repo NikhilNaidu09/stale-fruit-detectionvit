@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Stale Fruit Detection | Home</title>
+    <meta name="description" content="Smart Fruit Recognition and Freshness Analysis using Vision Transformers. Upload an image for instant AI classification.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+        <div class="fruit-emoji">🍌</div>
+        <div class="fruit-emoji">🍊</div>
+        <div class="fruit-emoji">🥭</div>
+        <div class="fruit-emoji">🍇</div>
+        <div class="fruit-emoji">🍏</div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <header class="app-header">
+            <a href="/home" class="brand-logo">
+                <span>🍏 AI Stale Fruit Detection</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/home" class="nav-btn active">🏠 Home</a>
+                <a href="/history" class="nav-btn">📜 History</a>
+                <a href="/dashboard" class="nav-btn">📊 Analytics</a>
+                <a href="/admin-login" class="nav-btn">🛡️ Admin</a>
+                <a href="/logout" class="nav-btn" style="border-color:rgba(239,68,68,0.3); color:#f87171; margin-left:12px;">🚪 Logout</a>
+            </nav>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero-section">
+            <div class="ai-chip">
+                ✨ Vision Transformer Powered
+            </div>
+            <h1 class="hero-title">AI Stale Fruit Detection</h1>
+            <p class="hero-subtitle">
+                Smart Fruit Recognition and Freshness Analysis using fine-tuned Vision Transformers (ViT). Upload a fruit image below for instant AI classification.
+            </p>
+        </section>
+
+        <!-- Features -->
+        <section class="feature-grid">
+            <div class="feature-card">
+                <span class="icon">🍌</span>
+                <h4>Fruit Detection</h4>
+            </div>
+            <div class="feature-card">
+                <span class="icon">🍏</span>
+                <h4>Freshness Analysis</h4>
+            </div>
+            <div class="feature-card">
+                <span class="icon">⚡</span>
+                <h4>Real-Time Prediction</h4>
+            </div>
+            <div class="feature-card">
+                <span class="icon">📜</span>
+                <h4>History Tracking</h4>
+            </div>
+            <div class="feature-card">
+                <span class="icon">🔄</span>
+                <h4>Model Updating</h4>
+            </div>
+        </section>
+
+        <!-- Upload -->
+        <main class="upload-container">
+            <div class="glass-card">
+                <form action="/predict" method="POST" enctype="multipart/form-data" id="upload-form">
+                    <label for="fruit-image" class="upload-box" id="upload-drop-zone">
+                        <input type="file" id="fruit-image" name="fruit_image" accept="image/*" hidden required>
+                        <div class="scan-line"></div>
+                        <div class="upload-content">
+                            <div class="upload-icon">🚀</div>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse · JPEG, PNG supported</p>
+                        </div>
+                    </label>
+
+                    <img id="preview-image" src="" alt="Image Preview">
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary" id="analyze-btn">
+                            🔍 Analyze Fruit
+                        </button>
+                        <button type="reset" class="btn btn-secondary reset-btn" id="reset-btn">
+                            ♻️ Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <!-- Stats -->
+        <section class="stats-overview">
+            <div class="stat-overview-card">
+                <div class="stat-num scans">{{ stats['total'] if stats else 0 }}</div>
+                <div class="stat-label">Total Scans</div>
+            </div>
+            <div class="stat-overview-card">
+                <div class="stat-num fresh">{{ stats['fresh'] if stats else 0 }}</div>
+                <div class="stat-label">Fresh Fruits</div>
+            </div>
+            <div class="stat-overview-card">
+                <div class="stat-num semi">{{ stats['semi_rotten'] if stats else 0 }}</div>
+                <div class="stat-label">Semi Rotten</div>
+            </div>
+            <div class="stat-overview-card">
+                <div class="stat-num rotten">{{ stats['rotten'] if stats else 0 }}</div>
+                <div class="stat-label">Rotten Fruits</div>
+            </div>
+        </section>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

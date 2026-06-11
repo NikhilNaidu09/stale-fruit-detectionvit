@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History | AI Stale Fruit Detection</title>
+    <meta name="description" content="Browse and filter historical fruit freshness predictions.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+
+    <div class="container">
+        <header class="app-header">
+            <a href="/home" class="brand-logo">
+                <span>🍏 AI Stale Fruit Detection</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/home" class="nav-btn">🏠 Home</a>
+                <a href="/history" class="nav-btn active">📜 History</a>
+                <a href="/dashboard" class="nav-btn">📊 Analytics</a>
+                <a href="/admin-login" class="nav-btn">🛡️ Admin</a>
+                <a href="/logout" class="nav-btn" style="border-color:rgba(239,68,68,0.3); color:#f87171; margin-left:12px;">🚪 Logout</a>
+            </nav>
+        </header>
+
+        <div class="page-header">
+            <div>
+                <h1>📜 Prediction History</h1>
+                <p>Browse, search, and filter past AI classification scans.</p>
+            </div>
+            <div class="history-actions">
+                <button onclick="window.print()" class="btn btn-secondary" id="download-history-btn">📥 Export</button>
+                <a href="/home" class="btn btn-primary" style="text-decoration:none;" id="new-scan-btn">🔍 New Scan</a>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <section class="filter-bar">
+            <div class="filter-group">
+                <input type="text" id="search-input" class="filter-input" placeholder="🔍 Search by fruit name...">
+            </div>
+            <div class="filter-group">
+                <select id="fruit-filter" class="filter-input">
+                    <option value="all">All Fruits</option>
+                    <option value="apple">Apple</option>
+                    <option value="banana">Banana</option>
+                    <option value="orange">Orange</option>
+                    <option value="mango">Mango</option>
+                    <option value="grape">Grape</option>
+                    <option value="guava">Guava</option>
+                    <option value="pomegranate">Pomegranate</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="freshness-filter" class="filter-input">
+                    <option value="all">All Freshness</option>
+                    <option value="fresh">Fresh</option>
+                    <option value="semi_rotten">Semi Rotten</option>
+                    <option value="rotten">Rotten</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="date" id="date-filter" class="filter-input">
+            </div>
+        </section>
+
+        {% if history %}
+        <div class="history-grid" id="history-grid">
+            {% for item in history %}
+            <div class="history-card"
+                 data-fruit="{{ item['fruit'].lower() }}"
+                 data-freshness="{{ item['freshness'].lower() }}"
+                 data-date="{{ item['created_at'][:10] if item['created_at']|length > 10 else item['created_at'] }}">
+
+                <button class="history-delete-btn" title="Delete entry" onclick="deleteCard(this)">✕</button>
+
+                <div class="history-thumb-wrapper">
+                    <img class="history-thumb" src="{{ url_for('static', filename=item['image_name']) }}" alt="{{ item['fruit'] }}">
+                </div>
+
+                <div class="history-info">
+                    <div class="history-title-row">
+                        <h3 class="history-fruit-title">
+                            {% if item['fruit'].lower() == 'apple' %}🍎
+                            {% elif item['fruit'].lower() == 'banana' %}🍌
+                            {% elif item['fruit'].lower() == 'orange' %}🍊
+                            {% elif item['fruit'].lower() == 'mango' %}🥭
+                            {% elif item['fruit'].lower() == 'grape' %}🍇
+                            {% elif item['fruit'].lower() == 'guava' %}🥝
+                            {% elif item['fruit'].lower() == 'pomegranate' %}❤️
+                            {% else %}🍉{% endif %}
+                            {{ item['fruit'].title() }}
+                        </h3>
+                    </div>
+
+                    <div style="margin-bottom:10px;">
+                        {% if item['freshness'].lower() == 'fresh' %}
+                            <span class="badge badge-fresh">Fresh</span>
+                        {% elif item['freshness'].lower() == 'semi_rotten' %}
+                            <span class="badge badge-semi">Semi Rotten</span>
+                        {% else %}
+                            <span class="badge badge-rotten">Rotten</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="history-meta-item">🎯 <strong>Confidence:</strong> {{ item['confidence'] }}%</p>
+                    <p class="history-meta-item">🕒 <strong>Date:</strong> {{ item['created_at'] }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <section class="history-empty" id="main-empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Prediction History</h3>
+            <p>You haven't scanned any fruit images yet. Upload one to begin.</p>
+            <a href="/home" class="btn btn-primary" style="display:inline-flex; text-decoration:none;">📊 Start Scanning</a>
+        </section>
+        {% endif %}
+
+        <section class="history-empty" id="filter-empty" style="display:none;">
+            <div class="empty-icon">🔍</div>
+            <h3>No Matches Found</h3>
+            <p>Your filter criteria don't match any entries. Try adjusting your search.</p>
+        </section>
+    </div>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const search = document.getElementById("search-input");
+        const fruitF = document.getElementById("fruit-filter");
+        const freshF = document.getElementById("freshness-filter");
+        const dateF  = document.getElementById("date-filter");
+        const cards  = document.querySelectorAll(".history-card");
+        const empty  = document.getElementById("filter-empty");
+        const grid   = document.getElementById("history-grid");
+        if (!cards.length) return;
+
+        function applyFilters() {
+            const s = search.value.toLowerCase().trim();
+            const f = fruitF.value.toLowerCase();
+            const fr = freshF.value.toLowerCase();
+            const d = dateF.value;
+            let count = 0;
+
+            cards.forEach(c => {
+                const fruit     = c.dataset.fruit;
+                const freshness = c.dataset.freshness;
+                const date      = c.dataset.date || '';
+                const ok = fruit.includes(s)
+                    && (f === "all" || fruit === f)
+                    && (fr === "all" || freshness === fr)
+                    && (!d || date.includes(d));
+                c.style.display = ok ? "flex" : "none";
+                if (ok) count++;
+            });
+
+            if (count === 0) {
+                if (grid) grid.style.display = "none";
+                empty.style.display = "block";
+            } else {
+                if (grid) grid.style.display = "grid";
+                empty.style.display = "none";
+            }
+        }
+
+        [search, dateF].forEach(el => el.addEventListener("input", applyFilters));
+        [fruitF, freshF].forEach(el => el.addEventListener("change", applyFilters));
+    });
+
+    function deleteCard(btn) {
+        if (!confirm("Delete this prediction log?")) return;
+        const card = btn.closest(".history-card");
+        card.style.transition = "all 0.4s ease";
+        card.style.opacity = "0";
+        card.style.transform = "scale(0.85) translateY(20px)";
+        setTimeout(() => {
+            card.remove();
+            if (!document.querySelectorAll(".history-card").length) location.reload();
+        }, 400);
+    }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

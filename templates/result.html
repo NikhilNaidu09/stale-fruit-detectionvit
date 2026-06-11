@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result | AI Stale Fruit Detection</title>
+    <meta name="description" content="AI fruit freshness analysis result powered by Vision Transformers.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/result.css') }}">
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+
+    <div class="container">
+        <header class="app-header">
+            <a href="/home" class="brand-logo">
+                <span>🍏 AI Stale Fruit Detection</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/home" class="nav-btn">🏠 Home</a>
+                <a href="/history" class="nav-btn">📜 History</a>
+                <a href="/dashboard" class="nav-btn">📊 Analytics</a>
+                <a href="/admin-login" class="nav-btn">🛡️ Admin</a>
+                <a href="/logout" class="nav-btn" style="border-color:rgba(239,68,68,0.3); color:#f87171; margin-left:12px;">🚪 Logout</a>
+            </nav>
+        </header>
+
+        <main class="result-container">
+            <div class="glass-card">
+                <div class="result-status-chip">
+                    🤖 AI Analysis Complete
+                </div>
+
+                <div class="result-image-wrapper">
+                    <img class="result-image" src="{{ url_for('static', filename=image_name) }}" alt="Analyzed Fruit Image">
+                </div>
+
+                <h2 class="result-fruit">
+                    <span>
+                        {% if fruit.lower() == 'apple' %}🍎
+                        {% elif fruit.lower() == 'banana' %}🍌
+                        {% elif fruit.lower() == 'orange' %}🍊
+                        {% elif fruit.lower() == 'mango' %}🥭
+                        {% elif fruit.lower() == 'grape' %}🍇
+                        {% elif fruit.lower() == 'guava' %}🥝
+                        {% elif fruit.lower() == 'pomegranate' %}❤️
+                        {% else %}🍎{% endif %}
+                    </span>
+                    {{ fruit.title() }}
+                </h2>
+
+                <div class="result-badge-large {{ prediction.lower() }}-state">
+                    {{ prediction.replace('_', ' ').upper() }}
+                </div>
+
+                <!-- SVG Circular Confidence Gauge -->
+                <div class="meter-wrapper">
+                    <div class="circular-meter">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg-circle" cx="50" cy="50" r="45"></circle>
+                            <circle class="value-circle" cx="50" cy="50" r="45"
+                                    stroke-dasharray="283"
+                                    stroke-dashoffset="283"
+                                    id="confidence-gauge"
+                                    data-confidence="{{ confidence }}"
+                                    {% if prediction.lower() == 'fresh' %}style="stroke: #34d399;"
+                                    {% elif prediction.lower() == 'semi_rotten' %}style="stroke: #fbbf24; filter: drop-shadow(0 0 8px rgba(251,191,36,0.4));"
+                                    {% else %}style="stroke: #f87171; filter: drop-shadow(0 0 8px rgba(248,113,113,0.4));"
+                                    {% endif %}>
+                            </circle>
+                        </svg>
+                        <div class="percentage">{{ confidence }}%</div>
+                    </div>
+
+                    <div class="meter-info">
+                        <h4>AI Confidence Score</h4>
+                        <p>ViT self-attention patch classification confidence evaluated across all transformer layers.</p>
+                    </div>
+                </div>
+
+                <!-- Recommendation -->
+                {% if prediction.lower() == 'fresh' %}
+                <div class="rec-panel safe">
+                    <div class="rec-icon">✅</div>
+                    <div class="rec-text safe-text">
+                        <h4>Safe to Consume</h4>
+                        <p>This fruit displays peak cellular vitality and fresh organic composition. Safe to eat or store for extended periods.</p>
+                    </div>
+                </div>
+                {% elif prediction.lower() == 'semi_rotten' %}
+                <div class="rec-panel warning">
+                    <div class="rec-icon">⚠️</div>
+                    <div class="rec-text warning-text">
+                        <h4>Consume Soon</h4>
+                        <p>Moderate freshness loss detected. Consume within 1–2 days. Avoid long-term storage to prevent further decay.</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="rec-panel danger">
+                    <div class="rec-icon">❌</div>
+                    <div class="rec-text danger-text">
+                        <h4>Discard Immediately</h4>
+                        <p>High cellular decay detected. Not safe for consumption. Discard immediately to prevent contamination risk.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="result-actions">
+                    <a href="/home" class="btn btn-primary" style="text-decoration:none;" id="analyze-another-btn">
+                        🔄 Analyze Another
+                    </a>
+                    <a href="/history" class="btn btn-secondary" style="text-decoration:none;" id="view-history-btn">
+                        📜 History
+                    </a>
+                    <a href="/dashboard" class="btn btn-secondary" style="text-decoration:none;" id="view-dashboard-btn">
+                        📊 Dashboard
+                    </a>
+                </div>
+
+                <button onclick="window.print()" class="btn btn-secondary" style="width:100%; margin-top:10px;" id="download-report-btn">
+                    📥 Download Report
+                </button>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const gauge = document.getElementById("confidence-gauge");
+            if (gauge) {
+                const conf = parseFloat(gauge.getAttribute("data-confidence"));
+                const offset = 283 - (283 * conf / 100);
+                setTimeout(() => { gauge.style.strokeDashoffset = offset; }, 200);
+            }
+        });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Access | AI Stale Fruit Detection</title>
+    <meta name="description" content="Administrator secure access portal for AI Stale Fruit Detection.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="bg-gradient-radial"></div>
+
+    <div class="auth-wrapper">
+        <div class="glass-card auth-card admin-theme">
+            <div class="security-logo">🛡️</div>
+
+            <h1 class="auth-title" style="background: linear-gradient(135deg, #ffffff, #86efac); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
+                Administrator Access
+            </h1>
+            <p class="auth-subtitle">System Core · Authorized Personnel Only</p>
+
+            <div class="warning-banner">
+                ⚠️ WARNING — All access attempts are logged and audited
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="warning-banner" style="background-color:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.3); color:#f87171;">
+                      {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form action="/admin-login" method="POST">
+                <div class="form-group">
+                    <label class="form-label" for="admin-id" style="color:var(--primary);">Admin Terminal ID</label>
+                    <input class="input-field" type="text" id="admin-id" name="admin_id" placeholder="ADMIN-ROOT-X8" required
+                           style="border-color:rgba(16,185,129,0.15);">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="admin-password" style="color:var(--primary);">Security Password</label>
+                    <input class="input-field" type="password" id="admin-password" name="admin_password" placeholder="••••••••" required
+                           style="border-color:rgba(16,185,129,0.15);">
+                </div>
+
+                <button type="submit" class="btn admin-btn" style="width:100%; margin-top:16px;">
+                    🔐 Access Dashboard
+                </button>
+            </form>
+
+            <div class="divider" style="margin:28px 0 16px;">terminal routing</div>
+
+            <div class="auth-links">
+                <a href="/login" class="auth-link" style="color:var(--text-muted); font-size:12px;">
+                    ← Return to Standard Sign In
+                </a>
+            </div>
+
+            <div class="system-credit">
+                System Core v2.4 · ViT-Tiny Patch16-224
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/three-bg.js') }}"></script>
+</body>
+
+</html>

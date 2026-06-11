@@ -1,0 +1,271 @@
+/* ═══════════════════════════════════════════════════
+   AI Stale Fruit Detection — Result View
+   ═══════════════════════════════════════════════════ */
+
+.result-container {
+    max-width: 620px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.result-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(6, 182, 212, 0.2);
+    color: var(--secondary-light);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+    animation: chipGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes chipGlow {
+    0%   { box-shadow: 0 0 10px rgba(6, 182, 212, 0.08); }
+    100% { box-shadow: 0 0 24px rgba(6, 182, 212, 0.15); }
+}
+
+/* ── Image Display ── */
+.result-image-wrapper {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 32px;
+    border-radius: var(--radius-lg);
+}
+
+/* Animated gradient ring around image */
+.result-image-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(var(--radius-lg) + 4px);
+    background: conic-gradient(from 0deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+    z-index: -1;
+    animation: ringRotate 6s linear infinite;
+    opacity: 0.6;
+}
+
+@keyframes ringRotate {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.result-image-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.result-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--bg-void);
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Fruit Name ── */
+.result-fruit {
+    font-size: 36px;
+    margin-bottom: 16px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: var(--font-display);
+}
+
+.result-fruit span {
+    font-size: 42px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+}
+
+/* ── Freshness Badge ── */
+.result-badge-large {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    padding: 10px 28px;
+    border-radius: var(--radius-md);
+    display: inline-block;
+    margin-bottom: 32px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+}
+
+.fresh-state {
+    background: rgba(16, 185, 129, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    box-shadow: 0 0 32px rgba(16, 185, 129, 0.12);
+}
+
+.semi_rotten-state {
+    background: rgba(249, 115, 22, 0.12);
+    color: #fb923c;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    box-shadow: 0 0 32px rgba(249, 115, 22, 0.12);
+}
+
+.rotten-state {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    box-shadow: 0 0 32px rgba(239, 68, 68, 0.12);
+}
+
+/* ── Circular Confidence Meter ── */
+.meter-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 32px;
+    background: rgba(8, 16, 32, 0.4);
+    border: 1px solid var(--border-glass);
+    padding: 28px;
+    border-radius: var(--radius-lg);
+}
+
+.circular-meter {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    flex-shrink: 0;
+}
+
+.circular-meter svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.circular-meter circle {
+    fill: none;
+    stroke-width: 6;
+    cx: 50;
+    cy: 50;
+    r: 45;
+}
+
+.circular-meter .bg-circle {
+    stroke: rgba(255, 255, 255, 0.04);
+}
+
+.circular-meter .value-circle {
+    stroke: var(--primary);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 2s cubic-bezier(0.25, 1, 0.5, 1);
+    filter: drop-shadow(0 0 8px var(--primary-glow));
+}
+
+.circular-meter .percentage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: white;
+    text-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+}
+
+.meter-info {
+    text-align: left;
+}
+
+.meter-info h4 {
+    font-size: 18px;
+    margin-bottom: 4px;
+    color: var(--text-main);
+    font-family: var(--font-display);
+}
+
+.meter-info p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ── Recommendation Panel ── */
+.rec-panel {
+    border-radius: var(--radius-md);
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.rec-panel.safe {
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.rec-panel.warning {
+    background: rgba(249, 115, 22, 0.06);
+    border: 1px solid rgba(249, 115, 22, 0.15);
+}
+
+.rec-panel.danger {
+    background: rgba(239, 68, 68, 0.06);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+}
+
+.rec-icon {
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.rec-text h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+}
+
+.rec-text.safe-text h4    { color: #34d399; }
+.rec-text.warning-text h4 { color: #fb923c; }
+.rec-text.danger-text h4  { color: #f87171; }
+
+.rec-text p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ── Action Buttons ── */
+.result-actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 576px) {
+    .result-actions {
+        grid-template-columns: 1fr;
+    }
+    .meter-wrapper {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+    .meter-info { text-align: center; }
+    .result-image-wrapper { width: 200px; height: 200px; }
+}
